@@ -22,6 +22,9 @@ export default function LoginPage() {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
   const [resetError, setResetError] = useState("");
+  
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
   async function handleLogin() {
     let valid = true;
@@ -38,12 +41,15 @@ export default function LoginPage() {
     }
     if (!valid) return;
 
+    setIsLoggingIn(true);
+
     try {
       const res = await login(email.trim(), password.trim());
 
       if (res.ok) {
-        router.push("/dashboard");
+        router.push("/dashboard"); // sigue en "Ingresando..." hasta cambiar de página
       } else {
+        setIsLoggingIn(false);
         const err = await res.json();
         const detail = err.detail || "No se pudo iniciar sesión.";
         const lowerDetail = detail.toLowerCase();
@@ -60,6 +66,7 @@ export default function LoginPage() {
         }
       }
     } catch (error) {
+      setIsLoggingIn(false);
       console.error("Error de conexión:", error);
       setErrorEmail("No se pudo conectar con el servidor.");
     }
@@ -72,6 +79,8 @@ export default function LoginPage() {
       setResetError("Ingresa tu correo");
       return;
     }
+
+    setIsSending(true);
 
     try {
       const res = await forgetPassword(resetEmail);
@@ -88,6 +97,9 @@ export default function LoginPage() {
       }
     } catch {
       setResetError("No se pudo conectar con el servidor.");
+    }
+    finally {
+      setIsSending(false);
     }
   }
 
@@ -173,8 +185,8 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <button type="button" className="btn-primary" onClick={handleLogin}>
-            <span>Ingresar</span>
+          <button type="button" className="btn-primary" onClick={handleLogin} disabled={isLoggingIn}>
+            <span>{isLoggingIn ? "Ingresando..." : "Ingresar"}</span>
           </button>
 
           <div className="divider" />
