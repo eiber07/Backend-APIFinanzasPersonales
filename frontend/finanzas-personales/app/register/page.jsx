@@ -24,6 +24,8 @@ export default function RegisterPage() {
   const [errorEmail, setErrorEmail] = useState("");
   const [errorPassword, setErrorPassword] = useState("");
 
+  const [isLoading, setIsLoading] = useState(false);
+
   async function handleRegister() {
     let valid = true;
 
@@ -62,6 +64,8 @@ export default function RegisterPage() {
 
     if (!valid) return;
 
+    setIsLoading(true);
+
     try {
       const res = await signup({
         name: name.trim(),
@@ -91,6 +95,9 @@ export default function RegisterPage() {
     } catch (error) {
       console.error("Error de conexión:", error);
       setErrorEmail("No se pudo conectar con el servidor.");
+    }
+    finally {
+      setIsLoading(false);
     }
   }
 
@@ -183,8 +190,8 @@ export default function RegisterPage() {
           )}
         </div>
 
-        <button className="btn-primary" onClick={handleRegister}>
-          <span>Registrarse</span>
+        <button className="btn-primary" onClick={handleRegister} disabled={isLoading}>
+          <span>{isLoading ? "Registrando..." : "Registrarse"}</span>
         </button>
 
         <div className="divider" />
