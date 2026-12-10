@@ -23,6 +23,8 @@ function ResetPasswordForm() {
   const [errorPassword, setErrorPassword] = useState("");
   const [errorConfirm, setErrorConfirm] = useState("");
 
+  const [isLoading, setIsLoading] = useState(false);
+
   async function handleResetPassword() {
     let valid = true;
 
@@ -48,6 +50,8 @@ function ResetPasswordForm() {
     if (!valid) return;
 
     const token = searchParams.get("token");
+
+    setIsLoading(true);
 
     try {
       const res = await resetPassword({
@@ -75,6 +79,9 @@ function ResetPasswordForm() {
       const message = "No se pudo conectar con el servidor.";
       setErrorConfirm(message);
       showError(message);
+    }
+    finally {
+      setIsLoading(false);
     }
   }
 
@@ -169,8 +176,8 @@ function ResetPasswordForm() {
           )}
         </div>
 
-        <button className="btn-primary" onClick={handleResetPassword}>
-          <span>Guardar nueva contraseña</span>
+        <button className="btn-primary" onClick={handleResetPassword} disabled={isLoading}>
+          <span>{isLoading ? "Guardando..." : "Guardar nueva contraseña"}</span>
         </button>
 
         <div className="divider" />
